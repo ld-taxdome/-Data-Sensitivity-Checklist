@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise 3 — Safe to Share Checklist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0F1F3D;
+    --blue: #1C4ED8;
+    --blue-light: #DBEAFE;
+    --teal: #0F766E;
+    --teal-light: #CCFBF1;
+    --teal-border: #5EEAD4;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+    --green: #16A34A;
+    --green-light: #DCFCE7;
+    --amber: #D97706;
+    --amber-light: #FEF3C7;
+    --grey-50: #F8FAFC;
+    --grey-100: #F1F5F9;
+    --grey-200: #E2E8F0;
+    --grey-400: #94A3B8;
+    --grey-600: #475569;
+    --grey-900: #0F172A;
+    --white: #FFFFFF;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--grey-50);
+    color: var(--grey-900);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 36px 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(15,118,110,0.18);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-border);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #CBD5E1;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .instructions {
+    background: var(--white);
+    border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 32px 0 28px;
+    font-size: 14px;
+    color: var(--grey-600);
+    line-height: 1.6;
+  }
+
+  .instructions strong { color: var(--navy); }
+
+  /* Scenario selector */
+  .scenario-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--grey-200);
+    background: var(--white);
+    color: var(--grey-600);
+    transition: all 0.15s;
+  }
+
+  .tab:hover { border-color: var(--teal); color: var(--teal); }
+  .tab.active { background: var(--teal); border-color: var(--teal); color: var(--white); }
+
+  /* Scenario display */
+  .scenario-panel { display: none; }
+  .scenario-panel.active { display: block; }
+
+  .scenario-context {
+    background: var(--white);
+    border: 1.5px solid var(--grey-200);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .scenario-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .scenario-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+
+  .scenario-desc {
+    font-size: 14px;
+    color: var(--grey-600);
+    line-height: 1.7;
+  }
+
+  /* Checklist */
+  .checklist {
+    background: var(--white);
+    border: 1.5px solid var(--grey-200);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .checklist-header {
+    background: var(--grey-50);
+    border-bottom: 1px solid var(--grey-200);
+    padding: 14px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey-400);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .checklist-progress {
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--grey-100);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: var(--grey-50); }
+
+  .check-item.checked { background: var(--teal-light); }
+  .check-item.flagged { background: var(--red-light); }
+
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--grey-300, #CBD5E1);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: all 0.15s;
+    margin-top: 1px;
+    background: var(--white);
+  }
+
+  .check-item.checked .check-box {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--white);
+  }
+
+  .check-item.flagged .check-box {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--white);
+  }
+
+  .check-content { flex: 1; }
+
+  .check-question {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--grey-900);
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+
+  .check-hint {
+    font-size: 12px;
+    color: var(--grey-400);
+    line-height: 1.5;
+  }
+
+  .check-item.checked .check-question { color: var(--teal); }
+  .check-item.flagged .check-question { color: var(--red); }
+
+  .check-toggle {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .toggle-btn {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.12s;
+  }
+
+  .toggle-yes {
+    background: var(--teal-light);
+    border-color: var(--teal-border);
+    color: var(--teal);
+  }
+
+  .toggle-yes:hover, .toggle-yes.active { background: var(--teal); color: var(--white); border-color: var(--teal); }
+
+  .toggle-no {
+    background: var(--red-light);
+    border-color: #FECACA;
+    color: var(--red);
+  }
+
+  .toggle-no:hover, .toggle-no.active { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  /* Verdict */
+  .verdict {
+    display: none;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+
+  .verdict.show { display: block; }
+  .verdict.safe { background: var(--green-light); border: 1.5px solid var(--green); }
+  .verdict.caution { background: var(--amber-light); border: 1.5px solid var(--amber); }
+  .verdict.stop { background: var(--red-light); border: 1.5px solid var(--red); }
+
+  .verdict-icon { font-size: 28px; margin-bottom: 8px; }
+  .verdict-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .verdict.safe .verdict-title { color: var(--green); }
+  .verdict.caution .verdict-title { color: var(--amber); }
+  .verdict.stop .verdict-title { color: var(--red); }
+
+  .verdict-body { font-size: 13px; color: var(--grey-600); line-height: 1.7; }
+
+  /* Progress bar */
+  .overall-progress {
+    background: var(--white);
+    border: 1.5px solid var(--grey-200);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .op-label { font-size: 13px; color: var(--grey-600); flex-shrink: 0; }
+  .op-bar-wrap { flex: 1; background: var(--grey-100); border-radius: 99px; height: 8px; overflow: hidden; }
+  .op-bar-fill { height: 100%; background: var(--teal); border-radius: 99px; transition: width 0.3s; }
+  .op-count { font-size: 13px; font-weight: 700; color: var(--teal); flex-shrink: 0; }
+
+  .btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-teal { background: var(--teal); color: var(--white); }
+  .btn-secondary { background: var(--grey-200); color: var(--grey-900); }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  @media (max-width: 600px) {
+    header { padding: 28px 20px; }
+    .container { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Exercise 3 of 3 — Data Sensitivity</div>
+  <h1>Safe to Share?</h1>
+  <p class="subtitle">Work through three real-world scenarios and use the checklist to decide whether data is safe to share with an AI tool.</p>
+</header>
+
+<div class="container">
+
+  <div class="instructions">
+    <strong>How it works:</strong> Read each scenario, then answer <strong>Yes</strong> or <strong>No</strong> for each checklist item. Once you've answered all items, click <strong>Get Verdict</strong> to find out if the data is safe to share — and why.
+  </div>
+
+  <div class="scenario-tabs">
+    <button class="tab active" onclick="switchTab(1)">📧 Scenario 1</button>
+    <button class="tab" onclick="switchTab(2)">📋 Scenario 2</button>
+    <button class="tab" onclick="switchTab(3)">📁 Scenario 3</button>
+  </div>
+
+  <!-- Scenario 1 -->
+  <div class="scenario-panel active" id="panel-1">
+    <div class="scenario-context">
+      <div class="scenario-label">Scenario 1</div>
+      <div class="scenario-title">The Customer Response</div>
+      <div class="scenario-desc">
+        You want to use an AI tool to help write a customer response email. You plan to paste in: <em>"Write an email to Rachel Bloom at Vertex Solutions. Her account ID is USR-774821. We're following up on her support ticket and a $560 outstanding invoice."</em>
+      </div>
+    </div>
+
+    <div id="progress-1" class="overall-progress">
+      <span class="op-label">Answered</span>
+      <div class="op-bar-wrap"><div class="op-bar-fill" id="bar-fill-1" style="width:0%"></div></div>
+      <span class="op-count" id="op-count-1">0 / 5</span>
+    </div>
+
+    <div class="checklist" id="checklist-1">
+      <div class="checklist-header">
+        <span>Before You Share — Answer Each Item</span>
+      </div>
+
+      <div class="check-item" id="item-1-1" data-risk="yes">
+        <div class="check-box" id="box-1-1">?</div>
+        <div class="check-content">
+          <div class="check-question">Does this text include a real person's name?</div>
+          <div class="check-hint">Names that identify a specific individual are considered PII.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(1,1,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(1,1,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-1-2" data-risk="yes">
+        <div class="check-box" id="box-1-2">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it contain a client's company name linked to their data?</div>
+          <div class="check-hint">Company names combined with financial data are confidential business information.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(1,2,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(1,2,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-1-3" data-risk="yes">
+        <div class="check-box" id="box-1-3">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include a financial account number?</div>
+          <div class="check-hint">Account numbers are sensitive financial identifiers — always replace with a placeholder.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(1,3,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(1,3,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-1-4" data-risk="yes">
+        <div class="check-box" id="box-1-4">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include a specific financial amount tied to a client?</div>
+          <div class="check-hint">Dollar amounts linked to named clients are confidential financial data.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(1,4,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(1,4,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-1-5" data-risk="no">
+        <div class="check-box" id="box-1-5">?</div>
+        <div class="check-content">
+          <div class="check-question">Is this AI tool on your company's approved list?</div>
+          <div class="check-hint">Only use approved tools for any work-related task, regardless of data type.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(1,5,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(1,5,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-teal" onclick="getVerdict(1)">Get Verdict</button>
+      <button class="btn btn-secondary" onclick="resetScenario(1)">Reset</button>
+    </div>
+
+    <div class="verdict" id="verdict-1">
+      <div class="verdict-icon">🚫</div>
+      <div class="verdict-title">Do Not Share</div>
+      <div class="verdict-body">This prompt contains multiple types of sensitive data: a customer's full name, company name, account ID, and a specific financial amount. Before using any AI tool with this task, replace all identifying details with placeholders — e.g. "Customer A at [Company]", "Account #XXXX", and "$X outstanding". Also verify the tool is on your company's approved list.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 2 -->
+  <div class="scenario-panel" id="panel-2">
+    <div class="scenario-context">
+      <div class="scenario-label">Scenario 2</div>
+      <div class="scenario-title">The Process Guide</div>
+      <div class="scenario-desc">
+        You want to use an AI tool to help structure an internal guide. You plan to paste in: <em>"Help me write a structured guide explaining how teams handle end-of-quarter reporting. Use a step-by-step format, suitable for new joiners."</em>
+      </div>
+    </div>
+
+    <div id="progress-2" class="overall-progress">
+      <span class="op-label">Answered</span>
+      <div class="op-bar-wrap"><div class="op-bar-fill" id="bar-fill-2" style="width:0%"></div></div>
+      <span class="op-count" id="op-count-2">0 / 5</span>
+    </div>
+
+    <div class="checklist" id="checklist-2">
+      <div class="checklist-header">
+        <span>Before You Share — Answer Each Item</span>
+      </div>
+
+      <div class="check-item" id="item-2-1" data-risk="no">
+        <div class="check-box" id="box-2-1">?</div>
+        <div class="check-content">
+          <div class="check-question">Does this text identify any real person?</div>
+          <div class="check-hint">Look for names, email addresses, or any other personal identifiers.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(2,1,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(2,1,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-2-2" data-risk="no">
+        <div class="check-box" id="box-2-2">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include any client or company-specific data?</div>
+          <div class="check-hint">Client records, internal pricing, or proprietary processes count as business-sensitive.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(2,2,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(2,2,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-2-3" data-risk="no">
+        <div class="check-box" id="box-2-3">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it contain any financial figures or account details?</div>
+          <div class="check-hint">Specific numbers tied to real accounts or transactions are sensitive.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(2,3,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(2,3,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-2-4" data-risk="no">
+        <div class="check-box" id="box-2-4">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include confidential internal information (processes, systems, strategies)?</div>
+          <div class="check-hint">General industry knowledge vs. proprietary internal processes — this prompt describes general practice.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(2,4,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(2,4,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-2-5" data-risk="no">
+        <div class="check-box" id="box-2-5">?</div>
+        <div class="check-content">
+          <div class="check-question">Is this AI tool on your company's approved list?</div>
+          <div class="check-hint">Always verify tool approval before use, even for low-risk content.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(2,5,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(2,5,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-teal" onclick="getVerdict(2)">Get Verdict</button>
+      <button class="btn btn-secondary" onclick="resetScenario(2)">Reset</button>
+    </div>
+
+    <div class="verdict" id="verdict-2">
+      <div class="verdict-icon">✅</div>
+      <div class="verdict-title">Safe to Share</div>
+      <div class="verdict-body">This prompt contains no personal, financial, or confidential business data. It describes a general internal process in a non-identifying way — a good example of how to use AI tools responsibly. Just make sure the tool you're using is on your company's approved list before proceeding.</div>
+    </div>
+  </div>
+
+  <!-- Scenario 3 -->
+  <div class="scenario-panel" id="panel-3">
+    <div class="scenario-context">
+      <div class="scenario-label">Scenario 3</div>
+      <div class="scenario-title">The Onboarding Update</div>
+      <div class="scenario-desc">
+        You want to use an AI tool to help write a summary of a team's onboarding progress. You plan to include: <em>"Summarize onboarding progress for our Support team. Three new joiners started in September. One is progressing well. Another has missed two onboarding milestones. The third has flagged personal difficulties affecting their availability."</em>
+      </div>
+    </div>
+
+    <div id="progress-3" class="overall-progress">
+      <span class="op-label">Answered</span>
+      <div class="op-bar-wrap"><div class="op-bar-fill" id="bar-fill-3" style="width:0%"></div></div>
+      <span class="op-count" id="op-count-3">0 / 5</span>
+    </div>
+
+    <div class="checklist" id="checklist-3">
+      <div class="checklist-header">
+        <span>Before You Share — Answer Each Item</span>
+      </div>
+
+      <div class="check-item" id="item-3-1" data-risk="no">
+        <div class="check-box" id="box-3-1">?</div>
+        <div class="check-content">
+          <div class="check-question">Does this text identify any real person by name?</div>
+          <div class="check-hint">No names are used here — individuals are described generically.</div>          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(3,1,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(3,1,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-3-2" data-risk="yes">
+        <div class="check-box" id="box-3-2">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include performance information about specific employees?</div>
+          <div class="check-hint">Even without names, performance details tied to identifiable individuals within a small team can be sensitive.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(3,2,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(3,2,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-3-3" data-risk="yes">
+        <div class="check-box" id="box-3-3">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it reference personal difficulties or health-related context?</div>
+          <div class="check-hint">References to personal or health issues — even anonymized — are sensitive HR data.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(3,3,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(3,3,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-3-4" data-risk="no">
+        <div class="check-box" id="box-3-4">?</div>
+        <div class="check-content">
+          <div class="check-question">Does it include financial data or account information?</div>
+          <div class="check-hint">No financial figures or account details are present in this prompt.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(3,4,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(3,4,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-item" id="item-3-5" data-risk="no">
+        <div class="check-box" id="box-3-5">?</div>
+        <div class="check-content">
+          <div class="check-question">Is this AI tool on your company's approved list?</div>
+          <div class="check-hint">Approval is required regardless of how sensitive the content appears.</div>
+          <div class="check-toggle">
+            <button class="toggle-btn toggle-yes" onclick="answer(3,5,'yes',event)">Yes</button>
+            <button class="toggle-btn toggle-no" onclick="answer(3,5,'no',event)">No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-teal" onclick="getVerdict(3)">Get Verdict</button>
+      <button class="btn btn-secondary" onclick="resetScenario(3)">Reset</button>
+    </div>
+
+    <div class="verdict" id="verdict-3">
+      <div class="verdict-icon">⚠️</div>
+      <div class="verdict-title">Proceed with Caution</div>
+      <div class="verdict-body">Even without names, this prompt contains employee performance details and a reference to personal difficulties — both are sensitive HR data. In a small team, individuals could still be identified from context. Before using AI for this task, strip out performance specifics and any reference to personal circumstances. Describe progress in general terms only, and confirm the tool is on your company's approved list.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = {};
+
+// Initialize state for all scenarios
+[1, 2, 3].forEach(s => {
+  state[s] = {};
+  for (let i = 1; i <= 5; i++) state[s][i] = null;
+});
+
+function answer(scenario, item, value, event) {
+  event.stopPropagation();
+  state[scenario][item] = value;
+
+  const itemEl = document.getElementById(`item-${scenario}-${item}`);
+  const boxEl = document.getElementById(`box-${scenario}-${item}`);
+  const risk = itemEl.dataset.risk; // 'yes' means this item IS a risk
+
+  // Update toggle buttons
+  itemEl.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+
+  // Visual state
+  itemEl.classList.remove('checked', 'flagged');
+  if (value === 'yes') {
+    itemEl.classList.add('flagged');
+    boxEl.textContent = '!';
+  } else {
+    itemEl.classList.add('checked');
+    boxEl.textContent = '✓';
+  }
+
+  updateProgress(scenario);
+}
+
+function updateProgress(scenario) {
+  const answered = Object.values(state[scenario]).filter(v => v !== null).length;
+  const total = 5;
+  const pct = (answered / total) * 100;
+  document.getElementById(`bar-fill-${scenario}`).style.width = pct + '%';
+  document.getElementById(`op-count-${scenario}`).textContent = `${answered} / ${total}`;
+}
+
+function getVerdict(scenario) {
+  const answered = Object.values(state[scenario]).filter(v => v !== null).length;
+  if (answered < 5) {
+    alert('Please answer all checklist items before getting your verdict.');
+    return;
+  }
+
+  const verdictEl = document.getElementById(`verdict-${scenario}`);
+  verdictEl.classList.remove('safe', 'caution', 'stop');
+  verdictEl.classList.add('show');
+
+  if (scenario === 1) verdictEl.classList.add('stop');
+  else if (scenario === 2) verdictEl.classList.add('safe');
+  else if (scenario === 3) verdictEl.classList.add('caution');
+
+  verdictEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetScenario(scenario) {
+  [1, 2, 3, 4, 5].forEach(i => {
+    state[scenario][i] = null;
+    const itemEl = document.getElementById(`item-${scenario}-${i}`);
+    const boxEl = document.getElementById(`box-${scenario}-${i}`);
+    itemEl.classList.remove('checked', 'flagged');
+    boxEl.textContent = '?';
+    itemEl.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+  });
+  updateProgress(scenario);
+  const verdictEl = document.getElementById(`verdict-${scenario}`);
+  verdictEl.classList.remove('show', 'safe', 'caution', 'stop');
+}
+
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i + 1 === n);
+  });
+  document.querySelectorAll('.scenario-panel').forEach((p, i) => {
+    p.classList.toggle('active', i + 1 === n);
+  });
+}
+</script>
+</body>
+</html>
